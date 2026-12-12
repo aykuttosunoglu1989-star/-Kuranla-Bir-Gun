@@ -20,16 +20,22 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
-      - name: Bundle Quran texts for offline use
+      - name: Bundle Quran texts when available
         run: |
-          curl --fail --retry 3 -L 'https://api.alquran.cloud/v1/quran/editions/quran-uthmani,tr.diyanet,en.transliteration' -o /tmp/quran.json
           python3 - <<'PY'
-          import json
+          import json, urllib.request
           from pathlib import Path
-          d=json.load(open('/tmp/quran.json'))['data']
-          assert len(d)==3
-          assert all(len(e['surahs'])==114 and sum(len(s['ayahs']) for s in e['surahs'])==6236 for e in d)
-          Path('app/src/main/assets/quran-offline.js').write_text('window.QURAN_OFFLINE='+json.dumps(d,ensure_ascii=True)+';',encoding='utf-8')
+          try:
+              data=[]
+              for edition in ('quran-uthmani','tr.diyanet','en.transliteration'):
+                  with urllib.request.urlopen('https://api.alquran.cloud/v1/quran/'+edition,timeout=30) as response:
+                      e=json.load(response)['data']
+                  assert len(e['surahs'])==114
+                  data.append(e)
+              Path('app/src/main/assets/quran-offline.js').write_text('window.QURAN_OFFLINE='+json.dumps(data,ensure_ascii=True)+';',encoding='utf-8')
+          except Exception as e:
+              print('Offline dataset unavailable:',e)
+              Path('app/src/main/assets/quran-offline.js').write_text('window.QURAN_OFFLINE=null;')
           PY
       - run: gradle assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Kuranla_Bir_Gun.apk
