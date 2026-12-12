@@ -1,3 +1,6 @@
 package com.kuranlabirgun;
-import android.app.Activity;import android.os.Bundle;import android.webkit.WebView;
-public class MainActivity extends Activity { public void onCreate(Bundle b){super.onCreate(b); WebView w=new WebView(this);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.getSettings().setAllowFileAccessFromFileURLs(true);w.getSettings().setAllowUniversalAccessFromFileURLs(true);setContentView(w);w.loadUrl("file:///android_asset/index.html");} }
+import android.app.*;import android.os.*;import android.content.*;import android.webkit.*;import java.util.Calendar;
+public class MainActivity extends Activity {
+ public void onCreate(Bundle b){super.onCreate(b);WebView w=new WebView(this);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.getSettings().setAllowUniversalAccessFromFileURLs(true);w.addJavascriptInterface(new Bridge(),"Android");setContentView(w);w.loadUrl("file:///android_asset/index.html");}
+ class Bridge {@JavascriptInterface public void reminder(int h,int m){runOnUiThread(()->{if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);Calendar c=Calendar.getInstance();c.set(Calendar.HOUR_OF_DAY,h);c.set(Calendar.MINUTE,m);c.set(Calendar.SECOND,0);if(c.getTimeInMillis()<=System.currentTimeMillis())c.add(Calendar.DATE,1);PendingIntent p=PendingIntent.getBroadcast(MainActivity.this,7,new Intent(MainActivity.this,Reminder.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);getSystemService(AlarmManager.class).setInexactRepeating(AlarmManager.RTC_WAKEUP,c.getTimeInMillis(),AlarmManager.INTERVAL_DAY,p);});}}
+}
