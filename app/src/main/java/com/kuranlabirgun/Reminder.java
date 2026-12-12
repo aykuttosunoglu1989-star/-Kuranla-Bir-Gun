@@ -1,0 +1,5 @@
+package com.kuranlabirgun;
+import android.app.*;import android.content.*;import android.os.Build;
+public class Reminder extends BroadcastReceiver {
+ public void onReceive(Context c,Intent i){NotificationManager n=c.getSystemService(NotificationManager.class);if(Build.VERSION.SDK_INT>=26)n.createNotificationChannel(new NotificationChannel("lesson","Günlük Kur'an dersi",NotificationManager.IMPORTANCE_DEFAULT));PendingIntent p=PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"lesson"):new Notification.Builder(c);n.notify(7,b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Kur'an'la Bir Gün").setContentText("Günlük dersiniz sizi bekliyor.").setContentIntent(p).setAutoCancel(true).build());}
+}
