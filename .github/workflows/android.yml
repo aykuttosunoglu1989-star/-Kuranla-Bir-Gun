@@ -30,12 +30,12 @@ jobs:
               for edition in ('quran-uthmani','tr.diyanet','en.transliteration'):
                   with urllib.request.urlopen('https://api.alquran.cloud/v1/quran/'+edition,timeout=30) as response:
                       e=json.load(response)['data']
-                  assert len(e['surahs'])==114
+                  assert len(e['surahs'])==114 and sum(len(s['ayahs']) for s in e['surahs'])==6236
                   data.append(e)
               Path('app/src/main/assets/quran-offline.js').write_text('window.QURAN_OFFLINE='+json.dumps(data,ensure_ascii=True)+';',encoding='utf-8')
           except Exception as e:
               print('Offline dataset unavailable:',e)
-              Path('app/src/main/assets/quran-offline.js').write_text('window.QURAN_OFFLINE=null;')
+              raise SystemExit('Complete offline Quran dataset required; refusing incomplete APK')
           PY
       - run: gradle assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Kuranla_Bir_Gun.apk
